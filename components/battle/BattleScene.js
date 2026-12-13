@@ -388,8 +388,31 @@ export class BattleScene {
       depth: kind === 'tank' ? rand(6, 16) : rand(1.2, 12) + (opts.rankBoost || 0),
       speed: kind === 'tank' ? rand(5, 7) : rand(7, 10.5),
       phase: rand(0, 6.28), born: this.t || 0, life: opts.life ?? 900, scale: opts.instant ? 1 : 0.01, dying: 0, you: !!opts.you,
+      tag: opts.tag ? this.makeTag(opts.tag, side) : null,
     });
   }
+
+  makeTag(text, side) {
+    const live = [...this.units.bull, ...this.units.bear].filter((u) => u.tag && !u.dying);
+    if (live.length >= 14) { const old = live.sort((a, b) => a.born - b.born)[0]; this.dropTag(old); }
+    const c = document.createElement('canvas'); c.width = 512; c.height = 112;
+    const g = c.getContext('2d');
+    const col = side === 'bull' ? '#35e08a' : '#ff4d5e';
+    g.font = '700 50px "Barlow Semi Condensed", system-ui, sans-serif';
+    const label = text.length > 16 ? text.slice(0, 15) + '.' : text;
+    const w = Math.min(500, g.measureText(label).width + 56);
+    const x0 = (512 - w) / 2;
+    g.fillStyle = 'rgba(8,8,8,0.82)'; g.strokeStyle = col; g.lineWidth = 5;
+    g.beginPath(); g.roundRect(x0, 16, w, 72, 36); g.fill(); g.stroke();
+    g.fillStyle = '#f4efe6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 256, 54);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
+    sp.scale.set(6.4, 1.4, 1); sp.renderOrder = 10;
+    this.scene.add(sp);
+    return sp;
+  }
+
+  dropTag(u) { if (!u.tag) return; this.scene.remove(u.tag); u.tag.material.map.dispose(); u.tag.material.dispose(); u.tag = null; }
 
   // a trade arrives: deploy forces scaled by its USD size
   deploy(trade, opts = {}) {
@@ -398,7 +421,11 @@ export class BattleScene {
     const life = opts.life;
     const base = { instant: opts.instant, life, you: trade.you };
     const unit = trade.unit || 'infantry';
-    if (unit === 'infantry') {
+    if (trade.kol) {
+      this.spawn(side, 'tank', { ...base, tag: trade.kol.name, rankBoost: -2 });
+      for (let i = 0; i < 3; i++) this.spawn(side, 'infantry', base);
+      if (!opts.instant && (unit === 'helicopter' || unit === 'jet' || unit === 'bomber')) this.airStrike(side, unit, usd);
+    } else if (unit === 'infantry') {
       const n = Math.max(1, Math.min(6, Math.ceil(usd / 45)));
       const z = rand(-DEPTH + 3, DEPTH - 3);
       for (let i = 0; i < n; i++) this.spawn(side, 'infantry', { ...base, z: z + rand(-2.2, 2.2), you: trade.you && i === 0 });
@@ -470,7 +497,7 @@ export class BattleScene {
   bigStrike(side = 'bull') { this.airStrike(side, 'bomber', 50_000); }
 
   clear() {
-    for (const s of ['bull', 'bear']) this.units[s] = [];
+    for (const s of ['bull', 'bear']) { for (const u of this.units[s]) this.dropTag(u); this.units[s] = []; }
   }
 
   // ---------------- runtime ----------------
@@ -519,7 +546,7 @@ export class BattleScene {
       for (let i = list.length - 1; i >= 0; i--) {
         const u = list[i];
         if (this.t - u.born > u.life && !u.dying) u.dying = 0.001;
-        if (u.dying) { u.dying += dt; if (u.dying > 1.2) { list.splice(i, 1); continue; } }
+        if (u.dying) { u.dying += dt; if (u.dying > 1.2) { this.dropTag(u); list.splice(i, 1); continue; } }
         const tx = fx + sign * u.depth;
         const dx = tx - u.x;
         const moving = Math.abs(dx) > 0.4;
@@ -541,6 +568,7 @@ export class BattleScene {
           e.set(0, sign < 0 ? 0 : Math.PI, Math.sin(this.t * 3 + u.phase) * (moving ? 0.02 : 0.005));
           q.setFromEuler(e);
           tank.setMatrixAt(nt++, m.compose(p.set(u.x, y, u.z), q, s.set(sc, sc, sc)));
+          if (u.tag) { u.tag.position.set(u.x, y + 4.2, u.z); u.tag.material.opacity = sc; }
         }
       }
       inf.count = ni; tank.count = nt;

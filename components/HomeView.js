@@ -7,6 +7,7 @@ import { MarketFeed } from './Feed';
 import { CaSearch } from './Chrome';
 import { Icon, CoinLogo, FrontGauge, Price, SolanaLogo } from './ui';
 import EmberField from './EmberField';
+import { KolBoard } from './Kols';
 import { api, useSocket, usd, pct, TOKEN_MINT, usePrefersMobile, mcapTicks } from '@/lib/api';
 
 function TrendCard({ t, rank }) {
@@ -91,6 +92,7 @@ export default function HomeView() {
 
   useSocket(['*', ...(featured ? [featured] : [])], (m) => {
     if (m.type === 'trending') setHome((h) => (h ? { ...h, trending: m.list } : h));
+    if (m.type === 'kolboard') setHome((h) => (h ? { ...h, kolBoard: m.board } : h));
     if (m.type === 'strikes') setStrikes((s) => [...m.strikes.reverse(), ...s].slice(0, 30));
     if (m.type === 'fieldstate') setHome((h) => {
       if (!h) return h;
@@ -138,6 +140,8 @@ export default function HomeView() {
           {!home && Array.from({ length: 6 }, (_, i) => <div key={i} className="tcard tcard--load" />)}
         </div>
       </section>
+
+      <KolBoard board={home?.kolBoard || []} count={home?.kolCount || 0} />
 
       <section className="duo">
         <MarketFeed items={strikes} title="Biggest strikes" showCoin empty="Strikes over $1K land here the moment they hit a live field." />

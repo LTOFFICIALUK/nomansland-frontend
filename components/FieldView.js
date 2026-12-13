@@ -4,6 +4,7 @@ import Battlefield from './battle/Battlefield';
 import { PRESET_OPTIONS } from './battle/presets';
 import DeployPanel from './DeployPanel';
 import { MarketFeed } from './Feed';
+import { WhoFighting } from './Kols';
 import { Icon, CoinLogo, Price, FrontGauge, Select, CopyText, SolanaLogo } from './ui';
 import { api, useSocket, usd, pct, usePrefersMobile, supplyOf, mcapAt, mcapTicks } from '@/lib/api';
 
@@ -136,7 +137,10 @@ export default function FieldView({ mint }) {
 
       <div className="field-grid">
         <DeployPanel mint={mint} meta={state?.meta} feeBps={feeBps} onDeployed={({ side }) => bf.current?.yourUnit(side)} />
-        <MarketFeed items={feed} empty="Trades appear here as they hit the chain." />
+        <div className="field-col">
+          <WhoFighting generals={state?.generals || []} />
+          <MarketFeed items={feed} empty="Trades appear here as they hit the chain." />
+        </div>
       </div>
     </div>
   );
