@@ -5,7 +5,7 @@ import { PRESET_OPTIONS } from './battle/presets';
 import DeployPanel from './DeployPanel';
 import { MarketFeed } from './Feed';
 import { Icon, CoinLogo, Price, FrontGauge, Select, CopyText, SolanaLogo } from './ui';
-import { api, useSocket, usd, pct, usePrefersMobile } from '@/lib/api';
+import { api, useSocket, usd, pct, usePrefersMobile, supplyOf, mcapAt, mcapTicks } from '@/lib/api';
 
 export function FieldHud({ state, compact = false }) {
   const m = state?.meta || {};
@@ -32,12 +32,20 @@ export function FieldHud({ state, compact = false }) {
 export function ForceBar({ state }) {
   const f = state?.force;
   if (!f) return null;
+  const sup = supplyOf(state.meta);
+  const mcNow = sup && state.price ? state.price * sup : state.meta?.mcapUsd ?? state.meta?.fdvUsd ?? null;
+  const bearAt = mcapAt(state, -1), bullAt = mcapAt(state, 1);
   return (
     <div className="forcebar">
+      <div className="mcrow">
+        {bearAt != null && <span className="mc-end bear"><small>Bears win at</small><b className="num">{usd(bearAt)}</b></span>}
+        {mcNow != null && <span className="mc-now"><small>Market cap</small><b className="num">{usd(mcNow)}</b></span>}
+        {bullAt != null && <span className="mc-end bull"><small>Bulls win at</small><b className="num">{usd(bullAt)}</b></span>}
+      </div>
       <FrontGauge front={state.front || 0}
         bull={<><Icon.arrowUp size={13} /> {usd(f.bullUsd) || '$0'} <span className="dim">{f.bullCount} buys</span></>}
         bear={<><span className="dim">{f.bearCount} sells</span> {usd(f.bearUsd) || '$0'} <Icon.arrowDown size={13} /></>} />
-      <span className="forcebar-cap">Last {f.windowMin} minutes. Round ends at {Math.round((state.round?.band || 0.08) * 100)}% either way.</span>
+      <span className="forcebar-cap">Last {f.windowMin} minutes of trades. Round {state.round?.number ?? 1} ends at {Math.round((state.round?.band || 0.08) * 100)}% either way.</span>
     </div>
   );
 }
@@ -93,6 +101,9 @@ export default function FieldView({ mint }) {
       setFeed((f) => [{ id: 'a' + m.strike.signature, kind: 'airstrike', sol: m.strike.sol }, ...f]);
     }
   });
+
+  const tickKey = `${state?.round?.anchor}|${state?.meta?.mcapUsd ?? state?.meta?.fdvUsd}`;
+  useEffect(() => { if (state) bf.current?.ticks(mcapTicks(state)); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [tickKey]);
 
   const m = state?.meta || {};
   return (

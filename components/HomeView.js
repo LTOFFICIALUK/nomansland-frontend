@@ -7,7 +7,7 @@ import { MarketFeed } from './Feed';
 import { CaSearch } from './Chrome';
 import { Icon, CoinLogo, FrontGauge, Price, SolanaLogo } from './ui';
 import EmberField from './EmberField';
-import { api, useSocket, usd, pct, TOKEN_MINT, usePrefersMobile } from '@/lib/api';
+import { api, useSocket, usd, pct, TOKEN_MINT, usePrefersMobile, mcapTicks } from '@/lib/api';
 
 function TrendCard({ t, rank }) {
   const live = t.live;
@@ -103,6 +103,9 @@ export default function HomeView() {
     if (m.type === 'state') setMainState((s) => ({ ...(s || {}), ...m.state }));
     if (m.type === 'airstrike') bf.current?.airstrike();
   });
+
+  const tickKey = `${mainState?.round?.anchor}|${mainState?.meta?.mcapUsd ?? mainState?.meta?.fdvUsd}`;
+  useEffect(() => { if (mainState) bf.current?.ticks(mcapTicks(mainState)); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [tickKey]);
 
   const isMain = !!TOKEN_MINT;
   return (

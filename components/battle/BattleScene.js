@@ -340,6 +340,34 @@ export class BattleScene {
     else this.pendingGround = p.ground;
   }
 
+  // Market-cap markers painted on the ground across the field.
+  setTicks(ticks) {
+    const key = ticks.map((t) => t.text).join('|');
+    if (key === this.tickKey) return;
+    this.tickKey = key;
+    if (this.tickGroup) { this.tickGroup.traverse((o) => { o.geometry?.dispose?.(); o.material?.map?.dispose?.(); o.material?.dispose?.(); }); this.scene.remove(this.tickGroup); }
+    const g = this.tickGroup = new THREE.Group();
+    for (const t of ticks) {
+      const x = t.f * HALF;
+      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.font = `700 ${t.major ? 64 : 52}px "JetBrains Mono", ui-monospace, monospace`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = t.color || 'rgba(244,239,230,0.85)';
+      ctx.fillText(t.text, 256, 64);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const w = t.major ? 12 : 9.5;
+      const label = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: t.major ? 1 : 0.75 }));
+      label.rotation.x = -Math.PI / 2.6;
+      label.position.set(x, heightAt(x, DEPTH + 5) + 1.6, DEPTH + 5);
+      g.add(label);
+      const line = new THREE.Mesh(new THREE.PlaneGeometry(0.14, DEPTH * 2 + 4), new THREE.MeshBasicMaterial({ color: t.color ? new THREE.Color(t.color) : 0xf4efe6, transparent: true, opacity: t.major ? 0.35 : 0.12, depthWrite: false }));
+      line.rotation.x = -Math.PI / 2; line.position.set(x, 1.05, 0);
+      g.add(line);
+    }
+    this.scene.add(g);
+  }
+
   // ---------------- game API ----------------
   setFront(f, instant = false) {
     this.frontTarget = THREE.MathUtils.clamp(f || 0, -1, 1);

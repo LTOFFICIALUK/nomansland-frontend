@@ -85,6 +85,7 @@ const Battlefield = forwardRef(function Battlefield({ preset = 'dusk', soundOn =
         if (timers.current.length > 400) timers.current = timers.current.slice(-200);
       });
     },
+    ticks(list) { run(() => scene.current.setTicks(list)); },
     airstrike() { run(() => scene.current.bigStrike('bull')); },
     yourUnit(side) { run(() => scene.current.deploy({ side, usd: 50, unit: 'infantry', you: true }, { life: FORCE_LIFE })); },
   }));

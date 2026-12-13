@@ -143,6 +143,12 @@ h1, h2, h3 { font-family: var(--f-display), var(--f-body), sans-serif; font-weig
 .hud--compact .hud-sym { font-size: 21px; }
 
 .forcebar { width: min(720px, 100%); display: flex; flex-direction: column; align-items: center; gap: 8px; background: rgba(8,8,8,0.62); border: 1px solid var(--line-2); border-radius: 18px; padding: 14px 18px 10px; backdrop-filter: blur(10px); pointer-events: auto; }
+.mcrow { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 12px; }
+.mcrow small { display: block; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); font-family: var(--f-body); }
+.mc-end b { font-size: 15px; }
+.mc-end.bear { text-align: left; } .mc-end.bull { text-align: right; grid-column: 3; }
+.mc-now { text-align: center; grid-column: 2; }
+.mc-now b { font-size: 26px; color: var(--ink); font-weight: 700; }
 .forcebar-cap { font-size: 12px; color: var(--mute); }
 
 .victory { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; animation: vic 4.2s ease forwards; }
@@ -276,7 +282,13 @@ a.feed-sub:hover { color: var(--dim); }
   .gauge-labels { font-size: 12px; }
   .stage-enter { left: 50%; right: auto; transform: translateX(-50%); bottom: 16px; padding: 10px 18px; font-size: 14px; }
   .stage--home .stage-bottom { display: none; }
-  .forcebar-cap { display: none; }
+  .mcrow { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 12px; }
+.mcrow small { display: block; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); font-family: var(--f-body); }
+.mc-end b { font-size: 15px; }
+.mc-end.bear { text-align: left; } .mc-end.bull { text-align: right; grid-column: 3; }
+.mc-now { text-align: center; grid-column: 2; }
+.mc-now b { font-size: 26px; color: var(--ink); font-weight: 700; }
+.forcebar-cap { display: none; }
   .war, .trending, .duo { padding-left: 14px; padding-right: 14px; }
   .trending { padding-top: 56px; }
   .field-grid { padding: 14px; }
