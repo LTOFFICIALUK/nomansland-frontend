@@ -124,7 +124,7 @@ export default function FieldView({ mint }) {
       <div className="field-info">
         {state?.meta && (
           <div className="stats">
-            {m.mcapUsd != null || m.fdvUsd != null ? <div className="stat"><span>Market cap</span><b className="num">{usd(m.mcapUsd ?? m.fdvUsd)}</b></div> : null}
+            {(() => { const sup = supplyOf(m); const v = sup && state.price ? state.price * sup : m.mcapUsd ?? m.fdvUsd; return v != null ? <div className="stat"><span>Market cap</span><b className="num">{usd(v)}</b></div> : null; })()}
             {m.liquidityUsd != null && <div className="stat"><span>Liquidity</span><b className="num">{usd(m.liquidityUsd)}</b></div>}
             {m.volume?.h24 != null && <div className="stat"><span>24h volume</span><b className="num">{usd(m.volume.h24)}</b></div>}
             {m.change?.h24 != null && <div className="stat"><span>24h</span><b className={`num ${m.change.h24 >= 0 ? 'up' : 'down'}`}>{pct(m.change.h24)}</b></div>}
