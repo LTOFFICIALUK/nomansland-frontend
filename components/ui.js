@@ -55,9 +55,11 @@ export function Mark({ size = 28 }) {
 export function CoinLogo({ src, symbol, size = 36 }) {
   const [bad, setBad] = useState(false);
   const letter = (symbol || '?').replace(/^\$/, '').slice(0, 2).toUpperCase();
+  // some coin image hosts block hotlinking, so coin art goes through an image proxy at the size shown
+  const shown = src && /^https?:/.test(src) && !src.includes('unavatar.io') ? `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=${size * 2}&h=${size * 2}&fit=cover&output=webp` : src;
   if (!src || bad) return <span className="coin-logo coin-logo--blank" style={{ width: size, height: size, fontSize: size * 0.36 }}>{letter}</span>;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img className="coin-logo" src={src} alt={symbol || ''} width={size} height={size} onError={() => setBad(true)} loading="lazy" />;
+  return <img className="coin-logo" src={shown} alt={symbol || ''} width={size} height={size} onError={() => setBad(true)} loading="lazy" />;
 }
 
 export function Price({ value }) {
